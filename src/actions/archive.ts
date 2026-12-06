@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import archiver, { type ArchiverOptions as ArchiverJSOptions } from 'archiver';
+import { ZipArchive, TarArchive, type ArchiverOptions as ArchiverJSOptions } from 'archiver';
 import isGlob from 'is-glob';
 import fsExtra from 'fs-extra';
 
@@ -51,6 +51,9 @@ export interface ArchiveTask {
 const archive = async (task: ArchiveTask, { logger }: TaskOptions): Promise<void> => {
   const { source, absoluteSource, absoluteDestination, options = {}, context = process.cwd() } = task;
   const format = task.format || (path.extname(absoluteDestination).replace('.', '') as 'zip' | 'tar');
+  if (format !== 'zip' && format !== 'tar') {
+    throw new Error(`Unsupported archive format: ${format}`);
+  }
 
   // Exclude destination file from archive
   const destFile = path.basename(absoluteDestination);
@@ -65,7 +68,7 @@ const archive = async (task: ArchiveTask, { logger }: TaskOptions): Promise<void
   await fsExtra.ensureDir(destDir);
 
   const output = fs.createWriteStream(absoluteDestination);
-  const arch = archiver(format, archiverOptions);
+  const arch = format === 'zip' ? new ZipArchive(archiverOptions) : new TarArchive(archiverOptions);
 
   const streamClose = (): Promise<void> => new Promise((resolve) => output.on('close', () => resolve()));
 
