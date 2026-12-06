@@ -58,7 +58,7 @@ describe('Archive Action', () => {
       context: tmpdir,
       events: {
         onEnd: {
-          archive: [{ source: './', destination: zipName }],
+          archive: [{ source: './file', destination: zipName }],
         },
       },
     };
@@ -149,6 +149,23 @@ describe('Archive Action', () => {
 
     const zipPath = join(tmpdir, zipName);
     expect(existsSync(zipPath)).toBe(true);
+  });
+
+  test('reject an unsupported inferred archive format', async ({ tmpdir }) => {
+    const config: FileManagerPluginOptions = {
+      context: tmpdir,
+      throwOnError: true,
+      events: {
+        onEnd: {
+          archive: [{ source: './', destination: 'archive.invalid' }],
+        },
+      },
+    };
+
+    const compiler = getCompiler();
+    new FileManagerPlugin(config).apply(compiler);
+    await expect(compile(compiler)).rejects.toThrow('Unsupported archive format: invalid');
+    expect(existsSync(join(tmpdir, 'archive.invalid'))).toBe(false);
   });
 
   // https://github.com/gregnb/filemanager-webpack-plugin/issues/37
@@ -250,7 +267,7 @@ describe('Archive Action', () => {
               destination: zipName,
               options: {
                 globOptions: {
-                  ignore: ['**/**/file2'],
+                  ignore: '**/**/file2',
                 },
               },
             },

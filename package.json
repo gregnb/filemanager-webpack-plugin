@@ -52,7 +52,7 @@
     "prepare": "is-ci || husky install"
   },
   "dependencies": {
-    "@types/archiver": "^7.0.0",
+    "@types/archiver": "^8.0.0",
     "@types/fs-extra": "^11.0.4",
     "@types/is-glob": "^4.0.4",
     "@types/normalize-path": "^3.0.2",
